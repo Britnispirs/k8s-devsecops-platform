@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "URL shortener API and async click-analytics worker for Kubernetes DevSecOps showcase"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.115.12,<1.0",
+    "fastapi>=0.168.3,<1.0",
     "uvicorn[standard]>=0.34.2,<1.0",
     "psycopg[binary,pool]>=3.2.6,<4.0",
     "redis>=5.2.1,<6.0",
