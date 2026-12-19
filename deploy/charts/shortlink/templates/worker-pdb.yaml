@@ -1,0 +1,14 @@
+{{- if .Values.worker.pdb.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "shortlink.fullname" . }}-worker
+  labels:
+    {{- include "shortlink.labels" . | nindent 4 }}
+    {{- include "shortlink.workerSelectorLabels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.worker.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "shortlink.workerSelectorLabels" . | nindent 6 }}
+{{- end }}

@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: shortlink-platform
+  namespace: argocd
+spec:
+  description: Least-privilege Argo CD project for ShortLink environments
+  sourceRepos:
+    - https://github.com/Britnispirs/k8s-devsecops-platform.git
+  destinations:
+    - namespace: shortlink-dev
+      server: https://kubernetes.default.svc
+    - namespace: shortlink-prod
+      server: https://kubernetes.default.svc
+    - namespace: argocd
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

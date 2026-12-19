@@ -1,0 +1,155 @@
+nameOverride: ""
+fullnameOverride: ""
+
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  name: ""
+  automountServiceAccountToken: false
+
+rbac:
+  # Optional read-only namespace Role for human/automation inspection (never bound to app pods).
+  createReadOnlyRole: false
+
+config:
+  appEnv: dev
+  logLevel: INFO
+  publicBaseUrl: "http://shortlink.local"
+  enableDocs: "true"
+  redisQueueKey: "shortlink:clicks"
+  redisDlqKey: "shortlink:clicks:dlq"
+  codeLength: "7"
+  maxUrlLength: "2048"
+  dbPoolMinSize: "1"
+  dbPoolMaxSize: "8"
+  workerMetricsPort: "9100"
+  workerPollTimeoutS: "2"
+  workerMaxRetries: "3"
+
+# Secret must exist before deployment (generated locally or via ExternalSecrets/SealedSecrets).
+existingSecretName: "shortlink-runtime-secret"
+secretKeys:
+  databaseUrl: "DATABASE_URL"
+  redisUrl: "REDIS_URL"
+  ipHashSalt: "IP_HASH_SALT"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+migration:
+  enabled: true
+  backoffLimit: 3
+  activeDeadlineSeconds: 180
+  ttlSecondsAfterFinished: 600
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 192Mi
+
+api:
+  replicaCount: 2
+  image:
+    repository: ghcr.io/britnispirs/shortlink-api
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  port: 8000
+  terminationGracePeriodSeconds: 30
+  preStopSleepSeconds: 5
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 65
+    targetMemoryUtilizationPercentage: 80
+    scaleDownStabilizationSeconds: 120
+  pdb:
+    enabled: true
+    minAvailable: 1
+  topologySpreadConstraints:
+    enabled: true
+  service:
+    type: ClusterIP
+    port: 80
+
+worker:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/britnispirs/shortlink-worker
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  metricsPort: 9100
+  terminationGracePeriodSeconds: 30
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      cpu: 300m
+      memory: 192Mi
+  pdb:
+    enabled: false
+    minAvailable: 1
+
+ingress:
+  enabled: true
+  className: nginx
+  host: shortlink.local
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "1m"
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: "3"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "5"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "15"
+  tls: []
+
+networkPolicy:
+  enabled: true
+  ingressNamespaceSelector:
+    kubernetes.io/metadata.name: ingress-nginx
+  monitoringNamespaceSelector:
+    kubernetes.io/metadata.name: monitoring
+  dataPlane:
+    # For local dev, Postgres/Redis run in the same namespace with app.kubernetes.io/name labels.
+    # For managed cloud DB/Redis, switch mode to "cidr" and provide private subnet CIDRs.
+    mode: podSelector
+    postgresPort: 5432
+    redisPort: 6379
+    postgresPodSelector:
+      app.kubernetes.io/name: postgres
+    redisPodSelector:
+      app.kubernetes.io/name: redis
+    cidrs: []
+
+monitoring:
+  serviceMonitor:
+    enabled: false
+    interval: 15s
+    additionalLabels:
+      release: kube-prometheus-stack
+  prometheusRule:
+    enabled: false
+    additionalLabels:
+      release: kube-prometheus-stack

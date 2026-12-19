@@ -1,0 +1,15 @@
+title = "k8s-devsecops-platform gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow documentation placeholders and example env values"
+paths = [
+  '''infra/terraform/terraform\.tfvars\.example$''',
+  '''deploy/platform/local-secrets/README\.md$''',
+]
+regexes = [
+  '''CHANGE_ME_[A-Z0-9_]+''',
+  '''postgresql://shortlink:example-only@''',
+]

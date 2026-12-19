@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "shortlink.fullname" . }}-config
+  labels:
+    {{- include "shortlink.labels" . | nindent 4 }}
+data:
+  APP_ENV: {{ .Values.config.appEnv | quote }}
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  PUBLIC_BASE_URL: {{ .Values.config.publicBaseUrl | quote }}
+  ENABLE_DOCS: {{ .Values.config.enableDocs | quote }}
+  REDIS_QUEUE_KEY: {{ .Values.config.redisQueueKey | quote }}
+  REDIS_DLQ_KEY: {{ .Values.config.redisDlqKey | quote }}
+  CODE_LENGTH: {{ .Values.config.codeLength | quote }}
+  MAX_URL_LENGTH: {{ .Values.config.maxUrlLength | quote }}
+  DB_POOL_MIN_SIZE: {{ .Values.config.dbPoolMinSize | quote }}
+  DB_POOL_MAX_SIZE: {{ .Values.config.dbPoolMaxSize | quote }}
+  WORKER_METRICS_PORT: {{ .Values.config.workerMetricsPort | quote }}
+  WORKER_POLL_TIMEOUT_S: {{ .Values.config.workerPollTimeoutS | quote }}
+  WORKER_MAX_RETRIES: {{ .Values.config.workerMaxRetries | quote }}

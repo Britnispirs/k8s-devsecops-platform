@@ -1,0 +1,16 @@
+ShortLink has been deployed into namespace "{{ .Release.Namespace }}".
+
+1. Check pod and rollout status:
+   kubectl -n {{ .Release.Namespace }} get pods,svc,ingress,hpa,pdb,networkpolicy
+
+2. Verify API health:
+{{- if .Values.ingress.enabled }}
+   curl -H "Host: {{ .Values.ingress.host }}" http://127.0.0.1/healthz
+   curl -H "Host: {{ .Values.ingress.host }}" http://127.0.0.1/readyz
+{{- else }}
+   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "shortlink.fullname" . }}-api 8080:{{ .Values.api.service.port }}
+   curl http://127.0.0.1:8080/readyz
+{{- end }}
+
+3. Verify security hardening (PSS restricted, non-root, readOnlyRootFilesystem):
+   kubectl -n {{ .Release.Namespace }} get pod -l app.kubernetes.io/part-of=shortlink -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.securityContext.runAsNonRoot}{"\t"}{.spec.containers[0].securityContext.readOnlyRootFilesystem}{"\n"}{end}'

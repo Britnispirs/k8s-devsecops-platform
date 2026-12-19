@@ -1,0 +1,29 @@
+config:
+  appEnv: dev
+  logLevel: DEBUG
+  publicBaseUrl: "http://shortlink.local"
+  enableDocs: "true"
+
+api:
+  replicaCount: 2
+  image:
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  hpa:
+    minReplicas: 2
+    maxReplicas: 5
+
+worker:
+  replicaCount: 1
+  image:
+    tag: "0.1.0"
+
+ingress:
+  enabled: true
+  host: shortlink.local
+
+monitoring:
+  serviceMonitor:
+    enabled: false
+  prometheusRule:
+    enabled: false

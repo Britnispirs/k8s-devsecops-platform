@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shortlink-dev
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: shortlink-platform
+  source:
+    repoURL: https://github.com/Britnispirs/k8s-devsecops-platform.git
+    targetRevision: main
+    path: deploy/charts/shortlink
+    helm:
+      releaseName: shortlink
+      valueFiles:
+        - values.yaml
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shortlink-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 1m
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: shortlink-api
+      jsonPointers:
+        - /spec/replicas

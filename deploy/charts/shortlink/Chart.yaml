@@ -1,0 +1,14 @@
+apiVersion: v2
+name: shortlink
+description: Production-hardened Helm chart for ShortLink API, async worker, and migration Job
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - kubernetes
+  - devsecops
+  - gitops
+  - fastapi
+maintainers:
+  - name: Grigory Bakhonin
+    url: https://github.com/Britnispirs

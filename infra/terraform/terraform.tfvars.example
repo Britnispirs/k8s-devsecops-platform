@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (ignored by Git) before running terraform plan/apply.
+cloud_id                = "CHANGE_ME_CLOUD_ID"
+folder_id               = "CHANGE_ME_FOLDER_ID"
+default_zone            = "ru-central1-a"
+environment             = "prod"
+cluster_public_endpoint = false
+allowed_admin_cidrs     = ["10.0.0.0/8"]
+node_min_count          = 2
+node_max_count          = 5
+node_preemptible        = false
