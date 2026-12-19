@@ -1,4 +1,4 @@
-fastapi==0.115.12
+fastapi==0.168.1
 uvicorn[standard]==0.34.2
 psycopg[binary,pool]==3.2.6
 redis==5.2.1
